@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PairCheck ｜ 請求・入金照合</title>
+<style>
+:root{--ink:#172e3b;--muted:#577080;--line:#dce5e9;--teal:#007468;--tint:#e4f4ef;--amber:#9f4f0a;--gold:#ffdf92;--bg:#f4f7f8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Segoe UI",Arial,"Yu Gothic UI","Noto Sans CJK JP",sans-serif;font-variant-numeric:tabular-nums}
+header{background:#fff;border-bottom:1px solid var(--line)}
+main,nav{max-width:1280px;width:94%;margin:auto}
+nav,.flex,.bar,.title,.tools,.actions,.meta{display:flex;align-items:center;gap:12px}
+nav{height:70px}.brand{font-size:23px;font-weight:750;letter-spacing:-.7px;display:flex;align-items:center;gap:9px}
+.logo{width:34px;height:34px}.eyebrow{font-size:13px;border-left:1px solid var(--line);padding-left:16px;margin-left:6px;color:var(--muted)}
+.spacer{flex:1}
+button,input,select{font:inherit;color:inherit}
+button,select,input[type=search]{border:1px solid #cfdce1;border-radius:8px;background:white;padding:9px 14px;min-height:40px}
+button{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;line-height:1.45;font-weight:600;white-space:nowrap;transition:background .12s}
+button:hover{background:#f0f7f6}button:disabled{opacity:.5;cursor:default}
+.primary{color:white;background:var(--teal);border-color:var(--teal)}.primary:hover{background:#04594f}
+svg.ic{width:18px;height:18px;flex-shrink:0;vertical-align:-4px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+button:focus-visible,input:focus-visible,select:focus-visible,tr:focus-visible{outline:3px solid #17998a;outline-offset:1px}
+.muted,small{color:var(--muted);font-size:13px}
+h1,h2,h3,p{margin:0}h1{font-size:27px;letter-spacing:.03em}h2{font-size:17px}h3{font-size:15px}
+.title{justify-content:space-between;margin:27px 0 20px;flex-wrap:wrap}
+.meta{flex-wrap:wrap;gap:7px;font-size:13px;color:var(--muted);margin-top:5px}
+.meta span{max-width:310px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.demo{display:inline-flex;align-items:center;font-size:12px;font-weight:600;gap:5px;color:#226761;background:var(--tint);padding:3px 9px;border-radius:6px;white-space:nowrap}
+.summary{display:grid;grid-template-columns:repeat(3,1fr) 1.18fr;border:1px solid var(--line);border-radius:15px;background:#fff;overflow:hidden;box-shadow:0 2px 3px #18364604}
+.metric{padding:21px 25px;position:relative;min-width:0}
+.metric+.metric:not(.dark):before{content:'';position:absolute;left:0;top:17%;height:66%;width:1px;background:var(--line)}
+.metric .label{font-weight:600;font-size:13px;color:var(--muted);display:flex;align-items:center;gap:7px}
+.metric strong{display:block;font-size:clamp(23px,2.4vw,36px);line-height:1.4;letter-spacing:-.5px;margin:6px 0 2px;overflow-wrap:anywhere}
+.metric strong.long{font-size:20px}
+.dark{background:#153b43;color:white;display:flex;align-items:center;justify-content:space-between;gap:5px}
+.dark .label,.dark small{color:#d4ede8}.dark strong{color:var(--gold)}
+.unit{font-size:14px;font-weight:500;letter-spacing:0;margin-left:5px}
+.ring{display:grid;place-items:center;width:76px;aspect-ratio:1;border-radius:100%;flex-shrink:0}
+.ring span{background:#153b43;width:60px;height:60px;border-radius:100%;display:grid;place-content:center;color:white;text-align:center;font-size:11px;line-height:1.2}
+.ring b{font-size:18px}
+.alert{display:flex;align-items:center;gap:9px;margin:15px 0 21px;background:#fff6e5;color:#814610;border:1px solid #f1dfbd;padding:11px 16px;border-radius:9px;font-size:14px}
+.alert.good{background:var(--tint);border-color:#bfe4d8;color:#175b53}
+.content{display:grid;grid-template-columns:minmax(0,1fr) 328px;gap:18px;align-items:start}
+.card{background:white;border:1px solid var(--line);border-radius:13px;overflow:hidden;box-shadow:0 2px 4px #12414e04}
+.bar{justify-content:space-between;flex-wrap:wrap;gap:10px;padding:17px 19px}
+.tools{gap:4px;padding:4px;border-radius:9px;background:#eff3f5}
+.tools button{min-height:32px;padding:5px 13px;border:0;background:none;color:var(--muted);font-size:13px;border-radius:6px}
+.tools button[aria-pressed=true]{background:#fff;box-shadow:0 1px 5px #14374318;color:var(--teal)}
+.tools em{font-size:12px;font-style:normal;margin-left:2px}.search{position:relative}.search .ic{position:absolute;left:10px;top:11px;color:#718b98}
+input[type=search]{width:202px;font-size:13px;padding-left:34px}.tablewrap{overflow:auto;max-height:530px}
+table{width:100%;border-collapse:separate;border-spacing:0;text-align:right;font-size:14px;white-space:nowrap}
+th,td{padding:13px 10px;border-bottom:1px solid #e4ebee}
+th{font-size:12px;background:#f5f8fa;color:#506776;font-weight:600;position:sticky;top:0;z-index:1;border-top:1px solid var(--line);padding-block:11px}
+th:first-child,td:first-child{text-align:left;padding-left:20px}
+th:nth-child(2),td:nth-child(2){text-align:left}
+th:last-child,td:last-child{padding-right:17px;text-align:center}
+td .name{display:block;max-width:156px;overflow:hidden;text-overflow:ellipsis;color:var(--muted);font-size:12px}
+td:first-child b{display:block;max-width:160px;overflow:hidden;text-overflow:ellipsis}
+tr[data-id]{cursor:pointer}tr[data-id]:hover{background:#f5fafa}tr.selected{background:#edf9f6}
+tr.selected td:first-child{box-shadow:inset 4px 0 var(--teal)}
+.tag{display:inline-flex;align-items:center;gap:6px;border-radius:6px;padding:4px 9px;font-size:12px;line-height:1.6;font-weight:600;background:#fff0d6;color:#92470e}
+.tag::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
+.tag.ok{background:#e2f5ee;color:#006658}.tag.neg{background:#ffe9e6;color:#ad392f}.tag.pos{background:#e8effe;color:#315baf}
+.red{color:#b43c34;font-weight:600}.blue{color:#315baf;font-weight:600}.green{color:var(--teal)}
+.tail{padding:14px 19px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;color:var(--muted);font-size:12px}
+.tail button,.link{min-height:0;border:0;padding:4px;color:var(--teal);background:none}
+#detail{overflow-wrap:anywhere}#detail section{padding:16px 21px}#detail .bar{border-bottom:1px solid var(--line);padding:17px 21px}
+#detail h2{display:flex;gap:8px;align-items:center}#detail h3{font-size:20px;letter-spacing:.01em}
+.source{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.source .flex{justify-content:space-between;align-items:baseline;gap:5px}
+.source .raw{display:block;color:var(--muted);font-size:12px;margin:4px 0;white-space:pre-wrap}
+.reason{margin:0 18px 19px;padding:14px;color:#23575b;background:#eff8f6;border-radius:8px;font-size:13px}
+.reason b{display:block;margin-bottom:4px}
+.empty{padding:40px 18px;text-align:center;color:var(--muted)}footer{display:flex;align-items:center;gap:9px;padding:20px 0 28px;color:var(--muted);font-size:12px;flex-wrap:wrap}
+dialog{border:none;border-radius:16px;box-shadow:0 20px 90px #1235;padding:0;width:min(760px,94%);color:var(--ink);max-height:90vh}
+dialog::backdrop{background:#092d3a80}dialog section{padding:2px 22px 22px}dialog .bar{padding:18px 22px}dialog h2{font-size:20px}
+.inputs{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin:17px 0}
+fieldset{border:1px solid var(--line);border-radius:10px;padding:17px;min-width:0}legend{font-weight:bold;font-size:16px;padding:0 8px}fieldset label{display:block;margin-top:12px;font-size:13px}
+select{appearance:none;padding-right:28px;background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='7' viewBox='0 0 12 7'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23345365' stroke-width='1.5' fill='none'/%3E%3C/svg%3E") no-repeat right 12px center}select,input[type=file]{width:100%;margin-top:4px}input[type=file]{max-width:100%;font-size:13px}
+input::file-selector-button{background:#e9f4f2;border:none;color:#13665b;border-radius:6px;padding:10px}
+.error{color:#ac3e30;white-space:pre-wrap}.footnote{font-size:12px;color:var(--muted);margin-top:12px}
+[hidden]{display:none!important}
+@media(max-width:1110px){.content{grid-template-columns:minmax(0,1fr) 292px}.metric{padding:20px}.ring{width:62px}.ring span{width:50px;height:50px}.bar{padding:14px}.tools button{padding-inline:9px}td,th{padding-inline:7px}}
+@media(max-width:940px){.content{grid-template-columns:1fr}.metric{padding:16px}.ring{display:none}.eyebrow{display:none}#detail{scroll-margin:12px}.title{margin-top:18px}}
+@media(max-width:700px){.summary,.inputs{grid-template-columns:1fr 1fr}.metric:nth-child(3){border-top:1px solid var(--line)}.metric:nth-child(3):before{display:none}.metric .label{font-size:12px}.metric{padding:13px 14px}.metric strong{font-size:24px}.metric small{font-size:11px}
+.actions{width:100%;gap:8px}.actions button{flex:1;padding:9px;font-size:13px}.brand{font-size:20px}.logo{width:29px;height:29px}nav{height:56px;gap:6px}nav button{font-size:12px;min-height:34px;padding:6px 10px}h1{font-size:22px}
+.inputs{grid-template-columns:1fr}.bar{padding:12px}.search,.search input{width:100%}.tools{width:100%}.tools button{flex:1}th,td{padding:12px 5px;font-size:12px}th:first-child,td:first-child{padding-left:12px}td .name,td:first-child b{max-width:114px}th:nth-child(3),td:nth-child(3),th:nth-child(4),td:nth-child(4),th:last-child,td:last-child{display:none}.tag{padding:3px 6px;font-size:11px}
+th:nth-child(5),td:nth-child(5){padding-right:13px}.tail{padding:12px}.alert{font-size:13px;margin:12px 0}.meta{font-size:12px}.meta span{max-width:138px}.card{border-radius:11px}}
+.tag,.tools button,.metric .label{font-size:14px}.ring span,.tag small{font-size:12px}@media(max-width:1110px){.tag,.tools button{font-size:13px}}@media(max-width:700px){.tag,.metric .label{font-size:12px}.ring{display:none}}
+</style></head>
+<body>
+<header><nav>
+<div class="brand"><svg class="logo" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" fill="#08786e" rx="10"/><path d="M8 11H22M8 17H16M8 23H13" stroke="white" stroke-width="2.7" stroke-linecap="round"/><path d="m18 22 3.4 3.5L29 16" stroke="#adf0cc" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/></svg>PairCheck</div>
+<span class="eyebrow">請求書と入金明細の照合</span><div class="spacer"></div>
+<button id="guide">使い方・サンプル</button><button class="primary" id="open" hidden>＋ ファイルを選ぶ</button></nav></header>
+<main>
+<div class="title"><div><div class="flex"><h1>照合結果</h1><span class="demo" id="mode">サンプルデータ</span></div><div class="meta" id="meta"></div></div>
+<div class="actions"><button id="reset" hidden>サンプルに戻す</button><button class="primary" id="download"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>照合結果をExcelで保存</button></div></div>
+<div class="summary" id="summary"></div>
+<div class="alert" role="status" id="notice"></div>
+<div class="content">
+<div class="card" id="list"><div class="bar"><div class="tools" id="tabs" aria-label="判定で絞り込み"></div>
+<div class="search"><svg class="ic" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="q" type="search" aria-label="番号・取引先を検索" placeholder="番号・取引先を検索"></div></div>
+<div class="tablewrap"><table aria-label="照合一覧"><thead><tr><th>請求番号 / 取引先</th><th>判定</th><th>請求額</th><th>入金額</th><th>差額</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="empty" id="empty" hidden>該当する明細はありません。</div><div class="tail"><span id="counter"></span><span>単位は円　差額 ＝ 入金額 − 請求額</span><span id="pager"></span></div></div>
+<aside id="detail" class="card" aria-live="polite"></aside>
+</div>
+<footer id="foot"></footer>
+</main>
+<dialog id="how"><div class="bar"><h2>PairCheck の使い方</h2><button class="link" data-close>閉じる ×</button></div><section>
+<p id="info"></p><ol>
+<li>「要確認」で過不足と片側にしかない番号を確認します。</li>
+<li>一覧から行を選ぶと、元の番号・金額・行番号を表示します。「一致」の INV-0004 では分割入金の内訳を確認できます。</li>
+<li>Excelには絞り込みにかかわらず、サマリー、要確認、全件、両方の元データの選択列を保存します。</li></ol>
+<h3>架空のサンプルデータ</h3><div id="examples" class="flex" style="flex-wrap:wrap;margin:12px 0"></div>
+<p class="muted">照合するのは請求番号です。名義の一致は判定しません。番号の全角英数字と半角英数字は同じものとして扱います。番号なし・金額不明・請求重複は確認用に残します。入金未確認は未払いを意味しません。</p>
+</section></dialog>
+<dialog id="files"><div class="bar"><h2>ファイルを照合</h2><button class="link" data-close>閉じる ×</button></div>
+<section><p class="muted">CSV（UTF-8・CP932）またはExcel（.xlsx の先頭シート）。各2MB・5,000行・60列まで。見出しは1行目、番号は文字列、金額は0以上の整数円でご用意ください。数式は値に変換してください。</p>
+<form id="upload"><div id="inputs" class="inputs"></div><p class="error" id="error" role="alert"></p>
+<div class="flex"><button type="submit" class="primary" id="start" disabled>照合する</button><span class="muted">処理先はこのPC上のPythonです。</span></div></form></section></dialog>
+<script>
+'use strict';
+const sample=__BUNDLE__;
+const $=id=>document.getElementById(id);
+const esc=value=>String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;");
+const norm=s=>s.normalize('NFKC').toLowerCase().trim();
+const num=n=>n===null?'—':n.toLocaleString('ja-JP');
+const signed=n=>n===null?'—':n>0?'+'+num(n):num(n).replace('-','−');
+const paths={
+  file:'M6 3h8l5 5v13H6z M14 3v6h5 M9 13h7 M9 17h4',
+  bank:'M3 9 12 3 21 9z M5 12v6m5-6v6m5-6v6m4-6v6M3 21h18',
+  swap:'M3 8h17l-4-4M21 16H4l4 4',warn:'M12 8v5m0 4h.01 M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0',
+  check:'m4 12 5 5L20 6',list:'M9 6h12M9 12h12M9 18h12M3 6h1m-1 6h1m-1 6h1',arrow:'m9 6 6 6-6 6',
+  lock:'M5 10h14v11H5z M8 10V7a4 4 0 1 1 8 0v3 M12 14v3'
+};
+const icon=k=>`<svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="${paths[k]}"/></svg>`;
+let pack=sample,selected=0,mode=0,page=0,filenames=Object.keys(sample.inputs);
+const limit=40;
+function save(name,encoded){
+  const bytes=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));
+  const blob=new Blob([bytes],{type:name.endsWith('csv')?'text/csv':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+  const el=document.createElement('a');
+  el.href=URL.createObjectURL(blob);el.download=name;el.click();
+  setTimeout(()=>URL.revokeObjectURL(el.href),5000);
+}
+function metric(k,title,v,caption){
+  return `<div class="metric"><div class="label">${icon(k)}${title}</div><strong class="${v.length>11?'long':''}">${v}${v==='—'?'':'<span class="unit">円</span>'}</strong><small>${caption}</small></div>`;
+}
+function start(data,names){
+  pack=data;filenames=names;
+  const d=pack.data,n=d.items.length,count=d.pending,ok=n-count,pct=Math.round(ok/n*100);
+  mode=count?0:1;page=0;selected=0;$('q').value='';
+  $('mode').textContent=pack===sample?'サンプルデータ':'読み込み済み';
+  $('reset').hidden=pack===sample;
+  $('meta').innerHTML=icon('file')+'<span>'+esc(names[0])+'</span>'+icon('swap')+'<span>'+esc(names[1])+'</span>';
+  const labels=['請求合計','入金合計'];
+  $('summary').innerHTML=d.totals.map((v,i)=>metric(i?'bank':'file',labels[i]+(d.invalid[i]?'（暫定）':''),num(v),
+    num(d.counts[i])+' 行'+(d.invalid[i]?' ・ 金額不明 '+d.invalid[i]+' 行':(i?' の入金明細':' の請求データ')))).join('')
+    + metric('swap','合計の差額',signed(d.gap),d.gap===0?'<span class="green">'+icon('check')+' 合計は一致</span>':d.gap===null?'金額不明のため保留':'入金合計 − 請求合計')
+    + `<div class="metric dark"><div><div class="label">${icon('warn')}要確認</div><strong>${num(count)}<span class="unit">件</span></strong><small>全 ${num(n)} 件中　${num(ok)} 件一致</small></div><div class="ring" style="background:conic-gradient(#83dbbf 0 ${ok/n*100}%,#ffda89 0)"><span><b>${pct}%</b>一致率</span></div></div>`;
+  $('notice').className='alert'+(count?'':' good');
+  let message=d.gap===null?'金額が読めない行があります。合計には読めた金額だけを含めています。':d.gap===0&&count?'合計は一致していますが、番号別に確認が必要な明細が '+count+' 件あります。':count?'差額や片側のみの番号など、確認が必要な明細が '+count+' 件あります。':'すべての請求番号で金額が一致しました。';
+  $('notice').innerHTML=icon(count?'warn':'check')+'<span>'+message+'</span>';
+  $('tabs').innerHTML=['要確認','すべて','一致'].map((x,i)=>`<button data-mode="${i}">${x} <em>${num([count,n,ok][i])}</em></button>`).join('');
+  renderList();
+}
+function tag(status){
+  const c={'一致':'ok','不足':'neg','超過':'pos'}[status]||'';
+  return `<span class="tag ${c}">${esc(status)}</span>`;
+}
+function renderList(){
+  const data=pack.data,query=norm($('q').value);
+  const hits=[];
+  data.items.forEach((v,i)=>{
+    const ok=v.status==='一致';
+    if((mode===0&&ok)||(mode===2&&!ok))return;
+    if(!query||norm(v.key+' '+v.name+' '+v.reason).includes(query)||v.inv.concat(v.pay).some(r=>norm(r.name).includes(query)))hits.push(i);
+  });
+  const visible=hits.slice(page*limit,(page+1)*limit);
+  if(!visible.includes(selected)) selected=visible[0];
+  [...$('tabs').children].forEach((el,i)=>el.setAttribute('aria-pressed',mode===i));
+  $('rows').innerHTML=visible.map(i=>{
+    const v=data.items[i];
+    return `<tr data-id="${i}" tabindex="0" class="${i===selected?'selected':''}" aria-selected="${i===selected}">
+      <td><b>${esc(v.key||'番号なし')}</b><span class="name">${esc(v.name||'—')}</span></td><td>${tag(v.status)}</td>
+      <td>${num(v.a)}</td><td>${num(v.b)}</td><td class="${v.diff<0?'red':v.diff>0?'blue':''}">${signed(v.diff)}</td>
+      <td class="muted">${icon('arrow')}</td></tr>`;
+  }).join('');
+  $('counter').textContent=hits.length?`${num(page*limit+1)}〜${num(page*limit+visible.length)} 件 / ${num(hits.length)} 件`:'0 件';
+  $('empty').hidden=!!hits.length;
+  $('pager').innerHTML=hits.length>limit?`<button id="prev" ${page?'':'disabled'}>前へ</button> <button id="next" ${(page+1)*limit<hits.length?'':'disabled'}>次へ</button>`:'';
+  $('pager').hidden=hits.length<=limit;
+  if($('prev')){$('prev').onclick=()=>switchPage(-1);$('next').onclick=()=>switchPage(1)}
+  showDetail();
+}
+function switchPage(step){page+=step;renderList();document.querySelector('.tablewrap').scrollTop=0}
+function source(label,rows,amount){
+  const line=r=>`<span class="raw">${r.line}行目　${esc(r.raw||'番号なし')}　${esc(r.source||'金額なし')}${r.name?'<br>'+esc(r.name):''}</span>`;
+  return `<div class="source"><div class="flex"><b>${label}${rows.length>1?'（'+rows.length+'行）':''}</b><b>${amount===null?'—':num(amount)+' 円'}</b></div>${!rows.length?'<span class="raw">該当する行なし</span>':rows.slice(0,3).map(line).join('')+(rows.length>3?'<details><summary>残りの行を表示</summary>'+rows.slice(3).map(line).join('')+'</details>':'')}</div>`;
+}
+function showDetail(){
+  const r=pack.data.items[selected];
+  $('detail').innerHTML=!r?'<div class="empty">行を選ぶと詳細を表示します。</div>':
+    `<div class="bar"><h2>${icon('list')}明細の内訳</h2>${tag(r.status)}</div>
+    <section><h3>${esc(r.key||'番号なし')}</h3><div class="muted">${esc(r.name||'名称なし')}</div>
+    ${source('請求',r.inv,r.a)}${source('入金',r.pay,r.b)}
+    <div class="source"><div class="flex"><b>差額</b><b class="${r.diff<0?'red':r.diff>0?'blue':''}">${r.diff===null?'算出対象外':signed(r.diff)+' 円'}</b></div></div></section>
+    <div class="reason"><b>${r.reason===r.status?'確認ポイント':esc(r.reason)}</b>${esc(r.hint)}</div>`;
+}
+function pick(e){
+  const tr=e.target.closest('tr[data-id]');if(!tr)return;
+  selected=Number(tr.dataset.id);
+  for(const node of $('rows').children){
+    node.classList.toggle('selected',node===tr);node.setAttribute('aria-selected',node===tr);
+  }
+  showDetail();if(innerWidth<=940)$('detail').scrollIntoView({block:'start'});
+}
+$('rows').onclick=pick;
+$('rows').onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();pick(e)}};
+$('tabs').onclick=e=>{const el=e.target.closest('button');if(el){mode=Number(el.dataset.mode);page=0;selected=-1;renderList();document.querySelector('.tablewrap').scrollTop=0}};
+$('q').oninput=()=>{page=0;renderList();document.querySelector('.tablewrap').scrollTop=0};
+$('download').onclick=()=>save(pack===sample?'PairCheck-sample.xlsx':'PairCheck-result.xlsx',pack.book);
+$('reset').onclick=()=>{start(sample,Object.keys(sample.inputs));$('upload').reset();buildForm()};
+$('guide').onclick=()=>$('how').showModal();
+$('info').textContent=sample.offline?'このHTMLは架空のデータを操作できるオフラインデモです。お手元のファイルを使う場合は、配布フォルダの start.bat でPython版を起動してください。':'「ファイルを選ぶ」で請求と入金の2ファイルを指定し、対応する列を選択します。';
+$('foot').innerHTML=icon('lock')+(sample.offline?'オフラインデモ　｜　架空データを使用。お手元のファイルの照合にはPython版をご利用ください。':'このPC内で処理　｜　入力ファイルはアプリに保存しません。Excelの保存先をご確認ください。');
+Object.entries(sample.inputs).forEach(([name,file])=>{let b=document.createElement('button');b.textContent=name;b.onclick=()=>save(name,file);$('examples').append(b)});
+document.querySelectorAll('[data-close]').forEach(el=>el.onclick=()=>el.closest('dialog').close());
+const ready=[false,false];
+async function send(path,body){
+  const reply=await fetch(path,{method:'POST',body});
+  const v=await reply.json();
+  if(!reply.ok)throw Error(typeof v.detail==='string'?v.detail:'入力ファイルと列の選択内容を確認してください。');
+  return v;
+}
+function buildForm(){
+  $('error').textContent='';ready.fill(false);$('start').disabled=true;
+  $('inputs').innerHTML=['請求一覧','入金明細'].map((label,i)=>`<fieldset><legend>${label}</legend>
+    <input type="file" aria-label="${label}" id="file${i}" name="${i?'receipt':'invoice'}" accept=".csv,.xlsx" required>
+    <div class="footnote" id="msg${i}">ファイルを選ぶと列名を表示します。</div>
+    <div id="map${i}" hidden></div></fieldset>`).join('');
+  for(let i=0;i<2;i++)$('file'+i).onchange=async e=>{
+    const file=e.target.files[0], msg=$('msg'+i),box=$('map'+i);
+    $('error').textContent='';ready[i]=false;$('start').disabled=true;box.hidden=true;
+    msg.textContent='';msg.className='footnote';box.innerHTML='';if(!file)return;
+    const fd=new FormData();fd.append('file',file);msg.textContent='読み込み中…';
+    try{
+      if(file.size>2097152)throw Error('ファイルは2MB以下にしてください。');
+      const info=await send('/columns',fd);
+      if(e.target.files[0]!==file)return;
+      msg.textContent=info.count+' 行を読み込みました';
+      const fields=[['key','請求番号',/請求(書)?番号|照合ID|^id$|invoice.*(id|no)|^番号$/i],
+          ['price',i?'入金額':'請求額',i?/入金額|金額|amount|支払額|payment/i:/請求額|金額|amount|合計/i],
+          ['label','取引先・名義（任意）',/顧客名|取引先|名義|会社名|customer|name/i]];
+      for(const [key,text,regex] of fields){
+        const label=document.createElement('label');label.textContent=text;
+        const select=document.createElement('select');select.name=key+i;select.required=key!=='label';
+        select.add(new Option(select.required?'列を選択':'指定しない',''));
+        for(const col of info.columns)select.add(new Option(col,col));
+        select.value=info.columns.find(col=>regex.test(col))||'';
+        label.append(select);box.append(label);
+      }
+      box.hidden=false;ready[i]=true;$('start').disabled=!ready.every(Boolean);
+    }catch(err){
+      if(e.target.files[0]===file){msg.className='footnote error';msg.textContent=err.message}
+    }
+  };
+}
+if(!sample.offline){
+  buildForm();$('open').hidden=false;$('open').onclick=()=>$('files').showModal();
+  $('upload').onsubmit=async e=>{
+    e.preventDefault();$('error').textContent='';
+    const body=new FormData(e.target);
+    const names=[body.get('invoice').name,body.get('receipt').name];
+    $('start').disabled=true;$('start').textContent='照合中…';
+    try{const response=await send('/match',body);start(response,names);$('files').close()}
+    catch(err){$('error').textContent=err.message}
+    finally{$('start').disabled=!ready.every(Boolean);$('start').textContent='照合する'}
+  };
+}
+start(sample,filenames);
+</script>
+</body></html>
